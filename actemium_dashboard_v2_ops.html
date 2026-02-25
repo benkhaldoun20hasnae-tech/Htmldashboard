@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actemium – Tableau de bord vibrations | Compresseur NUAIR 7,5 HP 500 L</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap');
+
+  :root {
+    --blue-dark: #003A70;
+    --blue-mid:  #005A9E;
+    --blue-light:#0078D4;
+    --accent:    #00C4B4;
+    --warn:      #F4A300;
+    --danger:    #D13438;
+    --ok:        #107C10;
+    --bg:        #F0F4F8;
+    --card:      #FFFFFF;
+    --text:      #1A2332;
+    --muted:     #6B7A8D;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── TOP BANNER ── */
+  .banner {
+    background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-mid) 60%, var(--blue-light) 100%);
+    padding: 0 32px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 18px rgba(0,58,112,.45);
+    position: relative;
+    overflow: hidden;
+  }
+  .banner::before {
+    content:'';
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(
+      -55deg,
+      transparent,
+      transparent 18px,
+      rgba(255,255,255,.03) 18px,
+      rgba(255,255,255,.03) 36px
+    );
+    pointer-events:none;
+  }
+
+  .banner-logo { height: 40px; }
+
+  .banner-title {
+    font-family:'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .banner-subtitle { color: rgba(255,255,255,.7); font-size:12px; font-weight:300; letter-spacing:.8px; text-transform:uppercase; }
+
+  .banner-info { text-align: right; color: rgba(255,255,255,.85); font-size:13px; }
+  #live-time { font-weight:600; font-size:14px; color:#fff; }
+
+  /* ── KPI STRIP ── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    padding: 20px 28px 0;
+  }
+
+  .kpi {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 18px 20px;
+    border-top: 4px solid var(--blue-mid);
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .kpi:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+  .kpi.warn  { border-top-color: var(--warn); }
+  .kpi.danger{ border-top-color: var(--danger); }
+  .kpi.ok    { border-top-color: var(--ok); }
+  .kpi.accent{ border-top-color: var(--accent); }
+
+  .kpi-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+  .kpi-value { font-family:'Barlow Condensed', sans-serif; font-size: 34px; font-weight: 700; color: var(--text); line-height:1; }
+  .kpi-value span { font-size:16px; font-weight:400; color:var(--muted); margin-left:2px; }
+  .kpi-sub   { font-size: 11px; color: var(--muted); }
+
+  /* ── MAIN GRID ── */
+  .main {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    padding: 16px 28px 28px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+    overflow: hidden;
+  }
+
+  .card-header {
+    background: linear-gradient(90deg, var(--blue-dark), var(--blue-mid));
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title { font-family:'Barlow Condensed'; font-size:15px; font-weight:600; color:#fff; letter-spacing:.8px; text-transform:uppercase; }
+  .card-body  { padding: 18px; }
+
+  /* ── VIBRATION CHART ── */
+  #vibChart { width:100%; height:240px; display:block; }
+
+  /* ── STATUS PANEL ── */
+  .status-panel { display:flex; flex-direction:column; gap:12px; }
+
+  .status-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #F7F9FC;
+    border-left: 4px solid var(--muted);
+  }
+  .status-item.ok     { border-color: var(--ok);    background:#F0FAF0; }
+  .status-item.warn   { border-color: var(--warn);  background:#FFF8E6; }
+  .status-item.danger { border-color: var(--danger); background:#FEF0F0; }
+
+  .status-icon { font-size:22px; line-height:1; }
+  .status-label { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; }
+  .status-val   { font-family:'Barlow Condensed'; font-size:20px; font-weight:700; }
+  .status-item.ok    .status-val { color: var(--ok); }
+  .status-item.warn  .status-val { color: var(--warn); }
+  .status-item.danger .status-val{ color: var(--danger); }
+
+  /* ── GAUGE ── */
+  .gauge-wrap { display:flex; flex-direction:column; align-items:center; padding:8px 0 4px; }
+  #gauge-canvas { width:200px; height:110px; }
+  .gauge-label { margin-top:4px; font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.8px; }
+
+  /* ── ALERT TABLE ── */
+  .alert-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .alert-table th { background:#EDF2F7; color:var(--muted); font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.6px; padding:8px 12px; text-align:left; }
+  .alert-table td { padding:10px 12px; border-bottom:1px solid #F0F4F8; }
+  .alert-table tr:last-child td { border:none; }
+  .badge {
+    display:inline-block; padding:2px 10px; border-radius:20px; font-size:11px; font-weight:600;
+  }
+  .badge-danger { background:#FEE7E7; color:var(--danger); }
+  .badge-warn   { background:#FFF3CC; color:#B07D00; }
+  .badge-ok     { background:#DFF6DD; color:var(--ok); }
+
+  /* ── THRESHOLD LINE LEGEND ── */
+  .legend { display:flex; gap:18px; padding:6px 0 0; font-size:11px; }
+  .leg-dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:5px; }
+  .leg-item { display:flex; align-items:center; color:var(--muted); font-weight:600; }
+
+  /* ── FOOTER ── */
+  .footer { text-align:center; padding:10px; font-size:11px; color:var(--muted); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .kpi-strip { grid-template-columns: repeat(3,1fr); }
+    .main { grid-template-columns: 1fr; }
+  }
+
+  /* ── OPERATIONS SECTION ───────────────────── */
+  .section-head{
+    padding: 10px 28px 0;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:16px;
+  }
+  .section-title{
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    color: var(--blue-dark);
+    margin: 0;
+  }
+  .section-note{
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: .2px;
+  }
+  .ops-grid{
+    padding: 14px 28px 0;
+    display:grid;
+    grid-template-columns: 1.2fr .9fr .9fr;
+    gap:16px;
+  }
+  .ops-grid canvas{ width:100%; height:220px; display:block; }
+  .mini-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:12px;
+    margin-top: 10px;
+  }
+  .metric{
+    background:#F7F9FC;
+    border: 1px solid #E6EEF7;
+    border-radius: 10px;
+    padding: 12px 12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .metric .m-label{
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing:.6px;
+    text-transform: uppercase;
+  }
+  .metric .m-val{
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--blue-dark);
+    white-space: nowrap;
+  }
+  .metric .m-val span{
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-left:6px;
+  }
+  @media (max-width: 1100px){
+    .ops-grid{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     BANNER
+════════════════════════════════════════════ -->
+<div class="banner">
+  <div style="display:flex;align-items:center;gap:20px;">
+    <!-- Actemium logo embedded as base64 -->
+    <img class="banner-logo" src="data:image/png;base64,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" alt="Actemium">
+    <div>
+      <div class="banner-title">Tableau de bord de surveillance compresseur</div>
+      <div class="banner-subtitle">Compresseur d'air 7,5 HP • 500 litres • Courroie — NUAIR</div>
+    </div>
+  </div>
+  <div class="banner-info">
+    <div id="live-time"></div>
+    <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:2px;">LIVE DATA FEED</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     KPI CARDS
+════════════════════════════════════════════ -->
+<div class="kpi-strip">
+
+  <div class="kpi accent">
+    <div class="kpi-label">Vibration — Latest</div>
+    <div class="kpi-value" id="kv-latest">0.00 <span>mm/s</span></div>
+    <div class="kpi-sub">Most recent reading</div>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-label">Vibration — Avg (Today)</div>
+    <div class="kpi-value" id="kv-avg">— <span>mm/s</span></div>
+    <div class="kpi-sub">Average today</div>
+  </div>
+
+  <div class="kpi warn">
+    <div class="kpi-label">Vibration — Max (Today)</div>
+    <div class="kpi-value" id="kv-max">— <span>mm/s</span></div>
+    <div class="kpi-sub">Peak today</div>
+  </div>
+
+  <div class="kpi danger">
+    <div class="kpi-label">Alerts (Today)</div>
+    <div class="kpi-value" id="kv-alerts">4</div>
+    <div class="kpi-sub">Threshold breaches</div>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-label">Availability (Today)</div>
+    <div class="kpi-value" id="kv-avail">— <span>%</span></div>
+    <div class="kpi-sub">Uptime / Scheduled</div>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-label">Runtime (Today)</div>
+    <div class="kpi-value" id="kv-runtime">— <span>h</span></div>
+    <div class="kpi-sub">Temps de fonctionnement</div>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-label">Health Score</div>
+    <div class="kpi-value" id="kv-health">— <span>/100</span></div>
+    <div class="kpi-sub">Overall condition</div>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-label">Days Since Maintenance</div>
+    <div class="kpi-value" id="kv-maint">—</div>
+    <div class="kpi-sub">Maintenance planning</div>
+  </div>
+
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- LEFT: Vibration Chart -->
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <span class="card-title">Vibration (mm/s) — Live Trend</span>
+        <div class="legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#0078D4"></span>Vibration</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#F4A300"></span>Warn 4.5</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#D13438"></span>Critical 7.1</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="vibChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Alert Log -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Recent Alerts</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="alert-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Value (mm/s)</th>
+              <th>Threshold</th>
+              <th>Severity</th>
+            </tr>
+          </thead>
+          <tbody id="alert-body">
+            <!-- filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Gauge + Status -->
+  <div style="display:flex;flex-direction:column;gap:16px;">
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Current Vibration Level</span></div>
+      <div class="card-body">
+        <div class="gauge-wrap">
+          <canvas id="gauge-canvas" width="220" height="120"></canvas>
+          <div class="gauge-label">mm/s — ISO 10816 Zone</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="card-title">Equipment Status</span></div>
+      <div class="card-body">
+        <div class="status-panel">
+          <div class="status-item ok" id="st-vib">
+            <div class="status-icon">📳</div>
+            <div>
+              <div class="status-label">Vibration Level</div>
+              <div class="status-val" id="st-vib-val">OK</div>
+            </div>
+          </div>
+          <div class="status-item" id="st-maint">
+            <div class="status-icon">🔧</div>
+            <div>
+              <div class="status-label">Maintenance Status</div>
+              <div class="status-val" id="st-maint-val">—</div>
+            </div>
+          </div>
+          <div class="status-item" id="st-alerts">
+            <div class="status-icon">🔔</div>
+            <div>
+              <div class="status-label">Total Alerts Today</div>
+              <div class="status-val" id="st-alerts-val">4</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════
+     OPERATIONS / HEALTH
+════════════════════════════════════════════ -->
+<div class="section-head">
+  <h2 class="section-title">Santé & Disponibilité — Compresseur d'air 7,5 HP • 500 litres • Courroie — NUAIR</h2>
+  <div class="section-note">Thème conservé (blanc + bleu). Visuels prêts pour raccord Power BI.</div>
+</div>
+
+<div class="ops-grid">
+  <!-- Availability Trend -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Availability — Last 7 Days</span>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#0078D4"></span>Availability %</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#00C4B4"></span>Target</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <canvas id="availChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Health Gauge -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">Compressor Health</span></div>
+    <div class="card-body">
+      <div class="gauge-wrap">
+        <canvas id="healthGauge" width="220" height="140"></canvas>
+        <div class="gauge-label">Score global (0–100)</div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="metric">
+          <div class="m-label">Pressure</div>
+          <div class="m-val" id="m-pressure">— <span>bar</span></div>
+        </div>
+        <div class="metric">
+          <div class="m-label">Temp</div>
+          <div class="m-val" id="m-temp">— <span>°C</span></div>
+        </div>
+        <div class="metric">
+          <div class="m-label">Power</div>
+          <div class="m-val" id="m-power">— <span>kW</span></div>
+        </div>
+        <div class="metric">
+          <div class="m-label">Starts</div>
+          <div class="m-val" id="m-starts">— <span>/day</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Runtime / Downtime -->
+  <div class="card">
+    <div class="card-header"><span class="card-title">Fonctionnement — Today</span></div>
+    <div class="card-body">
+      <canvas id="runChart"></canvas>
+      <div class="mini-grid">
+        <div class="metric">
+          <div class="m-label">Runtime</div>
+          <div class="m-val" id="m-runtime">— <span>h</span></div>
+        </div>
+        <div class="metric">
+          <div class="m-label">Downtime</div>
+          <div class="m-val" id="m-downtime">— <span>h</span></div>
+        </div>
+        <div class="metric">
+          <div class="m-label">Availability</div>
+          <div class="m-val" id="m-avail">— <span>%</span></div>
+        </div>
+        <div class="metric">
+          <div class="m-label">Load</div>
+          <div class="m-val" id="m-load">— <span>%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Actemium &nbsp;|&nbsp; Compresseur d'air 7,5 HP • 500 litres • Courroie — NUAIR &nbsp;|&nbsp; Powered by Power BI HTML Visual &nbsp;|&nbsp; Data: Alerts · SensorReadings · Measures</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+// ── Live clock ──────────────────────────────
+function tick(){
+  const now = new Date();
+  document.getElementById('live-time').textContent =
+    now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})
+    + '  ' + now.toLocaleDateString([], {day:'2-digit',month:'short',year:'numeric'});
+}
+tick(); setInterval(tick, 1000);
+
+// ── Power BI data bridge ─────────────────────
+// When used inside Power BI HTML Visual, the page can receive
+// values via URL hash or postMessage. Below we show BOTH approaches:
+//   (a) Default mock data (used in standalone browser preview)
+//   (b) powerbi:// message listener for live Power BI data
+
+// ── CONFIGURABLE THRESHOLDS ──────────────────
+const WARN_THRESHOLD  = 4.5;   // mm/s  (yellow)
+const CRIT_THRESHOLD  = 7.1;   // mm/s  (red)
+
+// ── Mock data — replace with your Power BI measures ──
+let state = {
+  // Vibration
+  latestValue: 0.00,
+  avgToday:    null,
+  maxToday:    null,
+  totalAlerts: 4,
+  daysSinceMaint: null,
+  history: [],   // [{time, value}]
+
+  // Operations / Health (mock values)
+  availabilityToday: null,   // %
+  runtimeTodayH: null,
+  downtimeTodayH: null,
+  startsToday: null,
+  healthScore: null,         // 0-100
+  pressureBar: null,
+  tempC: null,
+  powerKW: null,
+  loadPct: null,
+  availability7d: []         // [{dayLabel, value}]
+};
+
+// Generate a realistic vibration history for demo
+(function buildHistory(){
+  const base = 2.8;
+  for(let i=59; i>=0; i--){
+    const t = new Date(Date.now() - i*5000);
+    const spike = (i===20||i===35) ? 3.5 : 0;
+    const v = +(base + spike + (Math.random()-.5)*1.2).toFixed(2);
+    state.history.push({ time: t, value: v });
+  }
+  const last = state.history[state.history.length-1];
+  state.latestValue = last.value;
+  state.avgToday    = +(state.history.reduce((s,p)=>s+p.value,0)/state.history.length).toFixed(2);
+  state.maxToday    = +(Math.max(...state.history.map(p=>p.value))).toFixed(2);
+  state.daysSinceMaint = 23;
+
+// Generate operational mock metrics for demo
+(function buildOps(){
+  // Assume a 24h scheduled window for demo
+  const runtime = +(10 + Math.random()*10).toFixed(1);     // 10–20h
+  const downtime = +(24 - runtime).toFixed(1);
+  const avail = +((runtime/24)*100).toFixed(1);
+
+  state.runtimeTodayH = runtime;
+  state.downtimeTodayH = downtime;
+  state.availabilityToday = avail;
+
+  state.startsToday = Math.floor(4 + Math.random()*12);    // 4–16
+  state.pressureBar = +(7.2 + Math.random()*1.1).toFixed(1);
+  state.tempC = Math.floor(55 + Math.random()*25);
+  state.powerKW = +(3.5 + Math.random()*4.5).toFixed(1);
+  state.loadPct = Math.floor(40 + Math.random()*55);
+
+  // Health score weighted from vibration + ops
+  const vib = state.latestValue;
+  const vibPenalty = vib >= CRIT_THRESHOLD ? 35 : vib >= WARN_THRESHOLD ? 18 : 6;
+  const availPenalty = avail < 90 ? 18 : avail < 95 ? 10 : 4;
+  const maintPenalty = state.daysSinceMaint > 30 ? 18 : state.daysSinceMaint > 20 ? 10 : 4;
+
+  let score = 100 - vibPenalty - availPenalty - maintPenalty;
+  score = Math.max(0, Math.min(100, score));
+  state.healthScore = Math.round(score);
+
+  // 7-day availability
+  const labels = ['D-6','D-5','D-4','D-3','D-2','D-1','Today'];
+  state.availability7d = labels.map((lab, i)=>{
+    const base = 95 + (Math.random()*4); // 95–99
+    const dip = (i===4) ? (Math.random()*6) : 0; // occasional dip
+    return { dayLabel: lab, value: +(base - dip).toFixed(1) };
+  });
+})();
+
+})();
+
+// ── Listen for Power BI postMessage ──────────
+// The Power BI HTML Visual can pass data via window.postMessage
+window.addEventListener('message', function(ev){
+  try {
+    const d = JSON.parse(ev.data);
+    if(d.type === 'actemium-data'){
+      if(d.latestValue   !== undefined) state.latestValue   = +d.latestValue;
+      if(d.avgToday      !== undefined) state.avgToday      = +d.avgToday;
+      if(d.maxToday      !== undefined) state.maxToday      = +d.maxToday;
+      if(d.totalAlerts   !== undefined) state.totalAlerts   = +d.totalAlerts;
+      if(d.daysSinceMaint!== undefined) state.daysSinceMaint= +d.daysSinceMaint;
+      if(d.history       !== undefined) state.history       = d.history;
+      render();
+    }
+  } catch(e){}
+});
+
+// ── KPI rendering ────────────────────────────
+function fmt(v){ return v===null||v===undefined ? '—' : (+v).toFixed(2); }
+
+function render(){
+  const v = state.latestValue;
+  document.getElementById('kv-latest').innerHTML  = fmt(v)+'<span>mm/s</span>';
+  document.getElementById('kv-avg').innerHTML     = fmt(state.avgToday)+'<span>mm/s</span>';
+  document.getElementById('kv-max').innerHTML     = fmt(state.maxToday)+'<span>mm/s</span>';
+  document.getElementById('kv-alerts').textContent= state.totalAlerts;
+  document.getElementById('kv-maint').textContent = state.daysSinceMaint===null ? '—' : state.daysSinceMaint+' d';
+
+  // Ops KPIs
+  document.getElementById('kv-avail').innerHTML   = (state.availabilityToday===null?'—':state.availabilityToday.toFixed(1)) + '<span>%</span>';
+  document.getElementById('kv-runtime').innerHTML = (state.runtimeTodayH===null?'—':state.runtimeTodayH.toFixed(1)) + '<span>h</span>';
+  document.getElementById('kv-health').innerHTML  = (state.healthScore===null?'—':state.healthScore) + '<span>/100</span>';
+
+  // Status panel
+  const vibEl = document.getElementById('st-vib');
+  const vibValEl = document.getElementById('st-vib-val');
+  if(v >= CRIT_THRESHOLD){
+    vibEl.className='status-item danger'; vibValEl.textContent='CRITICAL';
+  } else if(v >= WARN_THRESHOLD){
+    vibEl.className='status-item warn'; vibValEl.textContent='WARNING';
+  } else {
+    vibEl.className='status-item ok'; vibValEl.textContent='OK';
+  }
+
+  const dm = state.daysSinceMaint;
+  const maintEl = document.getElementById('st-maint');
+  const maintValEl = document.getElementById('st-maint-val');
+  if(dm===null){ maintEl.className='status-item'; maintValEl.textContent='—'; }
+  else if(dm > 30){ maintEl.className='status-item danger'; maintValEl.textContent='OVERDUE ('+dm+'d)'; }
+  else if(dm > 20){ maintEl.className='status-item warn'; maintValEl.textContent='DUE SOON ('+dm+'d)'; }
+  else { maintEl.className='status-item ok'; maintValEl.textContent='OK ('+dm+'d)'; }
+
+  const alertsEl = document.getElementById('st-alerts');
+  const alertsValEl = document.getElementById('st-alerts-val');
+  alertsValEl.textContent = state.totalAlerts;
+  alertsEl.className = state.totalAlerts > 5 ? 'status-item danger'
+                      : state.totalAlerts > 0 ? 'status-item warn'
+                      : 'status-item ok';
+
+  drawGauge(v);
+  drawChart();
+
+  // Ops visuals
+  if(document.getElementById('availChart')) drawAvailChart();
+  if(document.getElementById('healthGauge')) drawHealthGauge(state.healthScore ?? 0);
+  if(document.getElementById('runChart')) drawRunChart();
+
+  // Side metrics
+  const setTxt = (id, txt) => { const el=document.getElementById(id); if(el) el.textContent = txt; };
+  setTxt('m-pressure', (state.pressureBar===null?'—':state.pressureBar)+' bar');
+  setTxt('m-temp', (state.tempC===null?'—':state.tempC)+' °C');
+  setTxt('m-power', (state.powerKW===null?'—':state.powerKW)+' kW');
+  setTxt('m-starts', (state.startsToday===null?'—':state.startsToday));
+
+  setTxt('m-runtime', (state.runtimeTodayH===null?'—':state.runtimeTodayH.toFixed(1))+' h');
+  setTxt('m-downtime', (state.downtimeTodayH===null?'—':state.downtimeTodayH.toFixed(1))+' h');
+  setTxt('m-avail', (state.availabilityToday===null?'—':state.availabilityToday.toFixed(1))+' %');
+  setTxt('m-load', (state.loadPct===null?'—':state.loadPct)+' %');
+}
+
+// ── Availability Trend (7d) ───────────────────
+function drawAvailChart(){
+  const c = document.getElementById('availChart');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = 220;
+  const W=c.width, H=c.height;
+  const pad={top:18,right:18,bottom:34,left:42};
+  const cW=W-pad.left-pad.right, cH=H-pad.top-pad.bottom;
+
+  ctx.clearRect(0,0,W,H);
+
+  const pts = state.availability7d || [];
+  if(!pts.length) return;
+
+  const minV = 85, maxV = 100;
+  const xPos = (i)=> pad.left + (i/(pts.length-1))*cW;
+  const yPos = (v)=> pad.top + cH - ((v-minV)/(maxV-minV))*cH;
+
+  // Grid
+  ctx.strokeStyle='#EDF2F7'; ctx.lineWidth=1;
+  [85,90,95,100].forEach(v=>{
+    const y=yPos(v);
+    ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(pad.left+cW,y); ctx.stroke();
+    ctx.fillStyle='#6B7A8D'; ctx.font='10px Barlow'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText(v+'%', pad.left-6, y);
+  });
+
+  // Target line (95%)
+  const target = 95;
+  ctx.strokeStyle='#00C4B4'; ctx.setLineDash([6,4]); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(pad.left,yPos(target)); ctx.lineTo(pad.left+cW,yPos(target)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Line
+  ctx.strokeStyle='#0078D4'; ctx.lineWidth=3;
+  ctx.beginPath();
+  pts.forEach((p,i)=>{
+    const x=xPos(i), y=yPos(p.value);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  // Points + labels
+  pts.forEach((p,i)=>{
+    const x=xPos(i), y=yPos(p.value);
+    ctx.fillStyle='#0078D4';
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+
+    ctx.fillStyle='#6B7A8D'; ctx.font='10px Barlow';
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText(p.dayLabel, x, pad.top+cH+8);
+  });
+}
+
+// ── Health Gauge (0–100) ───────────────────────
+function drawHealthGauge(score){
+  const c = document.getElementById('healthGauge');
+  const ctx = c.getContext('2d');
+  const W=c.width, H=c.height;
+  ctx.clearRect(0,0,W,H);
+
+  const cx=W/2, cy=H-18, r=82;
+  const startA = Math.PI, endA = 2*Math.PI;
+
+  // Background arc
+  ctx.beginPath(); ctx.arc(cx,cy,r,startA,endA);
+  ctx.lineWidth=16; ctx.strokeStyle='#E8EDF2'; ctx.stroke();
+
+  // Zones (red -> amber -> green)
+  function zone(from,to,color){
+    const a1 = Math.PI + (from/100)*Math.PI;
+    const a2 = Math.PI + (to/100)*Math.PI;
+    ctx.beginPath(); ctx.arc(cx,cy,r,a1,a2);
+    ctx.lineWidth=16; ctx.strokeStyle=color; ctx.stroke();
+  }
+  zone(0, 60,  '#D13438');
+  zone(60, 80, '#F4A300');
+  zone(80, 100,'#107C10');
+
+  // Needle
+  const angle = Math.PI + (Math.min(Math.max(score,0),100)/100)*Math.PI;
+  const nx = cx + (r-10)*Math.cos(angle);
+  const ny = cy + (r-10)*Math.sin(angle);
+
+  ctx.strokeStyle='#1F2D3D'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(nx,ny); ctx.stroke();
+
+  ctx.fillStyle='#1F2D3D';
+  ctx.beginPath(); ctx.arc(cx,cy,5,0,Math.PI*2); ctx.fill();
+
+  // Text
+  ctx.fillStyle='#003A70';
+  ctx.font='800 26px Barlow';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(String(score), cx, cy-40);
+
+  ctx.fillStyle='#6B7A8D';
+  ctx.font='12px Barlow';
+  ctx.fillText(' / 100', cx+30, cy-40);
+
+  ctx.font='11px Barlow';
+  ctx.fillText(score>=80?'GOOD':score>=60?'WATCH':'RISK', cx, cy-16);
+}
+
+// ── Runtime Bar (today) ────────────────────────
+function drawRunChart(){
+  const c = document.getElementById('runChart');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = 220;
+  const W=c.width, H=c.height;
+  ctx.clearRect(0,0,W,H);
+
+  const pad={top:18,right:18,bottom:34,left:42};
+  const cW=W-pad.left-pad.right, cH=H-pad.top-pad.bottom;
+
+  const runtime = state.runtimeTodayH ?? 0;
+  const downtime = state.downtimeTodayH ?? 0;
+  const total = Math.max(24, runtime + downtime);
+
+  // Axis
+  ctx.strokeStyle='#EDF2F7'; ctx.lineWidth=1;
+  for(let i=0;i<=24;i+=6){
+    const x = pad.left + (i/24)*cW;
+    ctx.beginPath(); ctx.moveTo(x,pad.top); ctx.lineTo(x,pad.top+cH); ctx.stroke();
+    ctx.fillStyle='#6B7A8D'; ctx.font='10px Barlow'; ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText(i+'h', x, pad.top+cH+8);
+  }
+
+  // Bars
+  const barY1 = pad.top + 44;
+  const barY2 = pad.top + 120;
+  const barH = 26;
+
+  function drawBar(y, value, color, label){
+    const w = (value/24)*cW;
+    ctx.fillStyle='#E8EDF2';
+    ctx.fillRect(pad.left, y, cW, barH);
+    ctx.fillStyle=color;
+    ctx.fillRect(pad.left, y, w, barH);
+
+    ctx.fillStyle='#003A70';
+    ctx.font='700 12px Barlow';
+    ctx.textAlign='left'; ctx.textBaseline='bottom';
+    ctx.fillText(label, pad.left, y-6);
+
+    ctx.textAlign='right';
+    ctx.fillText(value.toFixed(1)+' h', pad.left+cW, y-6);
+  }
+
+  drawBar(barY1, runtime, '#0078D4', 'Runtime');
+  drawBar(barY2, downtime, '#D13438', 'Downtime');
+}
+
+
+// ── Gauge ────────────────────────────────────
+function drawGauge(val){
+  const c = document.getElementById('gauge-canvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0,0,W,H);
+
+  const cx=W/2, cy=H-10, r=85;
+  const min=0, max=12;
+  const startA = Math.PI, endA = 2*Math.PI;
+
+  // Background arc
+  ctx.beginPath(); ctx.arc(cx,cy,r,startA,endA);
+  ctx.lineWidth=18; ctx.strokeStyle='#E8EDF2'; ctx.stroke();
+
+  // Zone arcs
+  function zone(from,to,color){
+    const a1 = Math.PI + (from/max)*Math.PI;
+    const a2 = Math.PI + (to/max)*Math.PI;
+    ctx.beginPath(); ctx.arc(cx,cy,r,a1,a2);
+    ctx.lineWidth=18; ctx.strokeStyle=color; ctx.stroke();
+  }
+  zone(0, WARN_THRESHOLD, '#107C10');
+  zone(WARN_THRESHOLD, CRIT_THRESHOLD, '#F4A300');
+  zone(CRIT_THRESHOLD, max, '#D13438');
+
+  // Needle
+  const angle = Math.PI + Math.min(val/max,1)*Math.PI;
+  const nx = cx + (r-10)*Math.cos(angle);
+  const ny = cy + (r-10)*Math.sin(angle);
+  ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(nx,ny);
+  ctx.lineWidth=3; ctx.strokeStyle='#1A2332'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,6,0,2*Math.PI);
+  ctx.fillStyle='#1A2332'; ctx.fill();
+
+  // Value label
+  ctx.fillStyle='#1A2332'; ctx.font='bold 22px Barlow Condensed, sans-serif';
+  ctx.textAlign='center'; ctx.fillText(fmt(val)+' mm/s', cx, cy-30);
+
+  // Zone labels
+  ctx.fillStyle='#6B7A8D'; ctx.font='10px Barlow, sans-serif';
+  ctx.fillText('0',cx-r-6,cy+4);
+  ctx.fillText(max,cx+r+6,cy+4);
+}
+
+// ── Line Chart ───────────────────────────────
+let chartAnim = 0;
+function drawChart(){
+  const c = document.getElementById('vibChart');
+  const ctx = c.getContext('2d');
+  c.width = c.offsetWidth; c.height = 240;
+  const W=c.width, H=c.height;
+  const pad={top:20,right:30,bottom:30,left:50};
+  const cW=W-pad.left-pad.right, cH=H-pad.top-pad.bottom;
+
+  ctx.clearRect(0,0,W,H);
+
+  const pts = state.history;
+  if(!pts.length) return;
+
+  const vals = pts.map(p=>p.value);
+  const minV = 0, maxV = Math.max(CRIT_THRESHOLD*1.3, Math.max(...vals)*1.1);
+
+  function xPos(i){ return pad.left + (i/(pts.length-1))*cW; }
+  function yPos(v){ return pad.top + cH - ((v-minV)/(maxV-minV))*cH; }
+
+  // Grid lines
+  ctx.strokeStyle='#EDF2F7'; ctx.lineWidth=1;
+  [0, WARN_THRESHOLD, CRIT_THRESHOLD, maxV].forEach(v=>{
+    const y=yPos(v);
+    ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(pad.left+cW,y); ctx.stroke();
+    ctx.fillStyle='#6B7A8D'; ctx.font='10px Barlow'; ctx.textAlign='right';
+    ctx.fillText(v.toFixed(1), pad.left-6, y+3);
+  });
+
+  // Threshold lines
+  ctx.setLineDash([6,3]);
+  ctx.strokeStyle='#F4A300'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pad.left,yPos(WARN_THRESHOLD)); ctx.lineTo(pad.left+cW,yPos(WARN_THRESHOLD)); ctx.stroke();
+  ctx.strokeStyle='#D13438'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pad.left,yPos(CRIT_THRESHOLD)); ctx.lineTo(pad.left+cW,yPos(CRIT_THRESHOLD)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Filled area gradient
+  const grad = ctx.createLinearGradient(0,pad.top,0,pad.top+cH);
+  grad.addColorStop(0,'rgba(0,120,212,.3)');
+  grad.addColorStop(1,'rgba(0,120,212,.02)');
+  ctx.beginPath();
+  ctx.moveTo(xPos(0), yPos(vals[0]));
+  pts.forEach((p,i)=>{ if(i) ctx.lineTo(xPos(i), yPos(p.value)); });
+  ctx.lineTo(xPos(pts.length-1), pad.top+cH);
+  ctx.lineTo(xPos(0), pad.top+cH);
+  ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+
+  // Line
+  ctx.beginPath(); ctx.moveTo(xPos(0), yPos(vals[0]));
+  pts.forEach((p,i)=>{ if(i) ctx.lineTo(xPos(i), yPos(p.value)); });
+  ctx.strokeStyle='#0078D4'; ctx.lineWidth=2.5; ctx.stroke();
+
+  // Dots for danger points
+  pts.forEach((p,i)=>{
+    if(p.value >= WARN_THRESHOLD){
+      ctx.beginPath(); ctx.arc(xPos(i), yPos(p.value), 4, 0, 2*Math.PI);
+      ctx.fillStyle = p.value >= CRIT_THRESHOLD ? '#D13438' : '#F4A300';
+      ctx.fill();
+    }
+  });
+
+  // X-axis labels
+  ctx.fillStyle='#6B7A8D'; ctx.font='10px Barlow'; ctx.textAlign='center';
+  const step = Math.floor(pts.length/6);
+  pts.forEach((p,i)=>{
+    if(i%step===0){
+      const label = p.time.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      ctx.fillText(label, xPos(i), pad.top+cH+18);
+    }
+  });
+}
+
+// ── Alert Table ──────────────────────────────
+function buildAlertTable(){
+  const alerts = state.history
+    .filter(p=>p.value >= WARN_THRESHOLD)
+    .slice(-8)
+    .reverse();
+
+  const tbody = document.getElementById('alert-body');
+  if(!alerts.length){
+    tbody.innerHTML='<tr><td colspan="4" style="text-align:center;color:#6B7A8D;padding:16px;">No alerts detected</td></tr>';
+    return;
+  }
+  tbody.innerHTML = alerts.map(p=>{
+    const sev = p.value >= CRIT_THRESHOLD
+      ? `<span class="badge badge-danger">CRITICAL</span>`
+      : `<span class="badge badge-warn">WARNING</span>`;
+    const thr = p.value >= CRIT_THRESHOLD ? CRIT_THRESHOLD : WARN_THRESHOLD;
+    return `<tr>
+      <td>${p.time.toLocaleTimeString()}</td>
+      <td><strong>${p.value.toFixed(2)}</strong></td>
+      <td>${thr}</td>
+      <td>${sev}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Simulate live incoming data ──────────────
+// In production, this loop is REPLACED by Power BI postMessage events.
+// Comment out the setInterval below once you connect real data.
+setInterval(()=>{
+  const last = state.history[state.history.length-1];
+  const trend = last.value;
+  const newVal = Math.max(0, +(trend + (Math.random()-.45)*0.6).toFixed(2));
+  state.history.push({ time: new Date(), value: newVal });
+  if(state.history.length > 120) state.history.shift();
+  state.latestValue = newVal;
+  state.avgToday    = +(state.history.reduce((s,p)=>s+p.value,0)/state.history.length).toFixed(2);
+  state.maxToday    = +(Math.max(...state.history.map(p=>p.value))).toFixed(2);
+  state.totalAlerts = state.history.filter(p=>p.value>=WARN_THRESHOLD).length;
+  buildAlertTable();
+  render();
+}, 3000);
+
+// ── Init ─────────────────────────────────────
+window.addEventListener('resize', drawChart);
+buildAlertTable();
+render();
+</script>
+</body>
+</html>
